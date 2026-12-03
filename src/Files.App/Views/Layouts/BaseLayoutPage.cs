@@ -467,6 +467,8 @@ namespace Files.App.Views.Layouts
 				if (navigationArguments?.IsSearchResultPage is true && layoutType == typeof(ColumnsLayoutPage))
 					layoutType = typeof(DetailsLayoutPage);
 
+				NavDiag.Log($"LayoutSwitch.Request page={NavDiag.Id(this)} requestedMode={e.LayoutMode} target={NavDiag.Page(layoutType)} current={NavDiag.Page(parentShellPage.CurrentPageType)} pageArgs={NavDiag.Param(navigationArguments)} willSwitch={layoutType != parentShellPage.CurrentPageType} shell={NavDiag.ShellText(parentShellPage)} back={NavDiag.Stack(parentShellPage.BackwardStack)}");
+
 				if (layoutType != parentShellPage.CurrentPageType)
 				{
 					var args = navigationArguments
@@ -483,9 +485,13 @@ namespace Files.App.Views.Layouts
 						AssociatedTabInstance = parentShellPage
 					});
 
+					NavDiag.Log($"LayoutSwitch.AfterNavigate page={NavDiag.Id(this)} current={NavDiag.Page(parentShellPage.CurrentPageType)} back={NavDiag.Stack(parentShellPage.BackwardStack)}");
+
 					// Remove old layout from back stack
 					parentShellPage.RemoveLastPageFromBackStack();
 					parentShellPage.ResetNavigationStackLayoutMode();
+
+					NavDiag.Log($"LayoutSwitch.Done page={NavDiag.Id(this)} back={NavDiag.Stack(parentShellPage.BackwardStack)} fwd={NavDiag.Stack(parentShellPage.ForwardStack)}");
 				}
 
 				shellViewModel.UpdateEmptyTextType();

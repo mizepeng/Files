@@ -35,6 +35,7 @@ namespace Files.App.Actions
 
 		public Task ExecuteAsync(object? parameter = null)
 		{
+			NavDiag.Log($"Action.NavigateUp.ExecuteAsync shell={NavDiag.ShellText(context.ShellPage)} canNavigateToParent={context.CanNavigateToParent}");
 			context.ShellPage!.Up_Click();
 
 			return Task.CompletedTask;

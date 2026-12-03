@@ -453,6 +453,8 @@ namespace Files.App.Views.Shells
 
 		protected void CoreWindow_PointerPressed(object sender, PointerRoutedEventArgs args)
 		{
+			NavDiag.PointerPressed(this, args);
+
 			if (!IsCurrentInstance)
 				return;
 
@@ -639,6 +641,7 @@ namespace Files.App.Views.Shells
 		public virtual void Back_Click()
 		{
 			var previousPageContent = ItemDisplay.BackStack[ItemDisplay.BackStack.Count - 1];
+			NavDiag.Log($"BaseShellPage.Back_Click GoBack shell={NavDiag.ShellText(this)} target={NavDiag.Entry(previousPageContent)} canGoBack={ItemDisplay.CanGoBack} | {NavDiag.FrameState(ItemDisplay)}");
 			HandleBackForwardRequest(previousPageContent);
 
 			if (ItemDisplay.CanGoBack)
@@ -648,6 +651,7 @@ namespace Files.App.Views.Shells
 		public virtual void Forward_Click()
 		{
 			var incomingPageContent = ItemDisplay.ForwardStack[ItemDisplay.ForwardStack.Count - 1];
+			NavDiag.Log($"BaseShellPage.Forward_Click GoForward shell={NavDiag.ShellText(this)} target={NavDiag.Entry(incomingPageContent)} canGoForward={ItemDisplay.CanGoForward} | {NavDiag.FrameState(ItemDisplay)}");
 			HandleBackForwardRequest(incomingPageContent);
 
 			if (ItemDisplay.CanGoForward)
@@ -668,6 +672,7 @@ namespace Files.App.Views.Shells
 					{
 						int index = ItemDisplay.BackStack.IndexOf(entry);
 						var newEntry = new PageStackEntry(correctPageType, entry.Parameter, entry.NavigationTransitionInfo);
+						NavDiag.Log($"ResetNavigationStackLayoutMode back[{index}] {NavDiag.Entry(entry)} → {NavDiag.Page(correctPageType)} shell={NavDiag.Id(this)}");
 						ItemDisplay.BackStack.RemoveAt(index);
 						ItemDisplay.BackStack.Insert(index, newEntry);
 					}
@@ -686,6 +691,7 @@ namespace Files.App.Views.Shells
 					{
 						int index = ItemDisplay.ForwardStack.IndexOf(entry);
 						var newEntry = new PageStackEntry(correctPageType, entry.Parameter, entry.NavigationTransitionInfo);
+						NavDiag.Log($"ResetNavigationStackLayoutMode fwd[{index}] {NavDiag.Entry(entry)} → {NavDiag.Page(correctPageType)} shell={NavDiag.Id(this)}");
 						ItemDisplay.ForwardStack.RemoveAt(index);
 						ItemDisplay.ForwardStack.Insert(index, newEntry);
 					}
@@ -695,6 +701,7 @@ namespace Files.App.Views.Shells
 
 		public void RemoveLastPageFromBackStack()
 		{
+			NavDiag.Log($"RemoveLastPageFromBackStack shell={NavDiag.Id(this)} removing={NavDiag.Entry(ItemDisplay.BackStack.LastOrDefault())} | before: {NavDiag.FrameState(ItemDisplay)}");
 			ItemDisplay.BackStack.Remove(ItemDisplay.BackStack.LastOrDefault());
 		}
 

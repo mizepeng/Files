@@ -42,6 +42,8 @@ namespace Files.App.Views.Shells
 		public ColumnShellPage() : base(new CurrentInstanceViewModel(FolderLayoutModes.ColumnView))
 		{
 			InitializeComponent();
+
+			NavDiag.AttachFrame(this, ItemDisplayFrame);
 		}
 
 		protected override void OnNavigatedTo(NavigationEventArgs eventArgs)
@@ -153,6 +155,8 @@ namespace Files.App.Views.Shells
 
 		public override void Back_Click()
 		{
+			NavDiag.Log($"ColumnShellPage.Back_Click enter shell={NavDiag.ShellText(this)} frame.CanGoBack={ItemDisplayFrame?.CanGoBack}（false 时转交 ColumnsLayoutPage.NavigateBack）caller={NavDiag.Caller()}");
+
 			if (ToolbarViewModel != null)
 				ToolbarViewModel.CanGoBack = false;
 
@@ -164,6 +168,8 @@ namespace Files.App.Views.Shells
 
 		public override void Forward_Click()
 		{
+			NavDiag.Log($"ColumnShellPage.Forward_Click enter shell={NavDiag.ShellText(this)} frame.CanGoForward={ItemDisplayFrame?.CanGoForward}（false 时转交 ColumnsLayoutPage.NavigateForward）caller={NavDiag.Caller()}");
+
 			if (ToolbarViewModel != null)
 				ToolbarViewModel.CanGoForward = false;
 
@@ -175,6 +181,8 @@ namespace Files.App.Views.Shells
 
 		public override void Up_Click()
 		{
+			NavDiag.Log($"ColumnShellPage.Up_Click enter shell={NavDiag.ShellText(this)} toolbar.CanNavigateToParent={ToolbarViewModel?.CanNavigateToParent} caller={NavDiag.Caller()}");
+
 			if (ToolbarViewModel?.CanNavigateToParent != true)
 				return;
 
