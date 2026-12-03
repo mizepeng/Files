@@ -773,7 +773,10 @@ namespace Files.App.Views.Layouts
 			else if (item != null && item.PrimaryItemAttribute == StorageItemTypes.Folder && !UserSettingsService.FoldersSettingsService.OpenFoldersWithSingleClick.ShouldOpenWithSingleClick(e.PointerDeviceType))
 				await OpenItem(item);
 			else if (item == null && UserSettingsService.FoldersSettingsService.DoubleClickToGoUp)
+			{
+				NavDiag.Log($"DoubleTapped 空白处 → NavigateUp layout=Details device={e.PointerDeviceType} shell={NavDiag.ShellText(ParentShellPageInstance)}");
 				await Commands.NavigateUp.ExecuteAsync();
+			}
 
 			ResetRenameDoubleClick();
 		}

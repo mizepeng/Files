@@ -38,6 +38,8 @@ namespace Files.App.Views.Shells
 		{
 			InitializeComponent();
 
+			NavDiag.AttachFrame(this, ItemDisplayFrame);
+
 			ShellViewModel = new ShellViewModel(InstanceViewModel.FolderSettings);
 			ShellViewModel.WorkingDirectoryModified += ViewModel_WorkingDirectoryModified;
 			ShellViewModel.ItemLoadStatusChanged += FilesystemViewModel_ItemLoadStatusChanged;
@@ -189,6 +191,8 @@ namespace Files.App.Views.Shells
 
 		private void OverscrollNavigationRequested(object? sender, OverscrollNavigationEventArgs e)
 		{
+			NavDiag.Log($"OverscrollNavigationRequested（触控板横向滑动手势）direction={e} shell={NavDiag.ShellText(this)}");
+
 			switch (e)
 			{
 				case OverscrollNavigationEventArgs.Forward:
@@ -203,6 +207,8 @@ namespace Files.App.Views.Shells
 
 		public override void Back_Click()
 		{
+			NavDiag.Log($"ModernShellPage.Back_Click enter shell={NavDiag.ShellText(this)} frame.CanGoBack={ItemDisplayFrame.CanGoBack} toolbar.CanGoBack={ToolbarViewModel.CanGoBack} caller={NavDiag.Caller()}");
+
 			ToolbarViewModel.CanGoBack = false;
 			if (!ItemDisplayFrame.CanGoBack)
 				return;
@@ -212,6 +218,8 @@ namespace Files.App.Views.Shells
 
 		public override void Forward_Click()
 		{
+			NavDiag.Log($"ModernShellPage.Forward_Click enter shell={NavDiag.ShellText(this)} frame.CanGoForward={ItemDisplayFrame.CanGoForward} toolbar.CanGoForward={ToolbarViewModel.CanGoForward} caller={NavDiag.Caller()}");
+
 			ToolbarViewModel.CanGoForward = false;
 			if (!ItemDisplayFrame.CanGoForward)
 				return;
@@ -221,6 +229,8 @@ namespace Files.App.Views.Shells
 
 		public override void Up_Click()
 		{
+			NavDiag.Log($"ModernShellPage.Up_Click enter shell={NavDiag.ShellText(this)} toolbar.CanNavigateToParent={ToolbarViewModel.CanNavigateToParent} caller={NavDiag.Caller()}");
+
 			if (!ToolbarViewModel.CanNavigateToParent)
 				return;
 
@@ -231,7 +241,7 @@ namespace Files.App.Views.Shells
 			bool isPathRooted = string.Equals(ShellViewModel.WorkingDirectory, PathNormalization.GetPathRoot(ShellViewModel.WorkingDirectory), StringComparison.OrdinalIgnoreCase);
 			if (isPathRooted)
 			{
-				ItemDisplayFrame.Navigate(
+				var navigated = ItemDisplayFrame.Navigate(
 					typeof(HomePage),
 					new NavigationArguments()
 					{
@@ -239,6 +249,7 @@ namespace Files.App.Views.Shells
 						AssociatedTabInstance = this
 					},
 					new SuppressNavigationTransitionInfo());
+				NavDiag.Log($"ModernShellPage.Up_Click → Home navigateResult={navigated} shell={NavDiag.Id(this)}");
 			}
 			else
 			{
@@ -253,7 +264,7 @@ namespace Files.App.Views.Shells
 					parentDirectoryOfPath += '\\';
 
 				SelectSidebarItemFromPath();
-				ItemDisplayFrame.Navigate(
+				var navigated = ItemDisplayFrame.Navigate(
 					InstanceViewModel.FolderSettings.GetLayoutType(parentDirectoryOfPath),
 					new NavigationArguments()
 					{
@@ -261,6 +272,7 @@ namespace Files.App.Views.Shells
 						AssociatedTabInstance = this
 					},
 					new SuppressNavigationTransitionInfo());
+				NavDiag.Log($"ModernShellPage.Up_Click → parent={NavDiag.PathText(parentDirectoryOfPath)} navigateResult={navigated} shell={NavDiag.Id(this)}");
 			}
 		}
 
@@ -325,10 +337,11 @@ namespace Files.App.Views.Shells
 
 			if (navArgs is not null && navArgs.AssociatedTabInstance is not null)
 			{
-				ItemDisplayFrame.Navigate(
+				var navigated = ItemDisplayFrame.Navigate(
 					sourcePageType,
 					navArgs,
 					new SuppressNavigationTransitionInfo());
+				NavDiag.Log($"ModernShellPage.NavigateToPath(navArgs) to={NavDiag.Page(sourcePageType)}:{NavDiag.Param(navArgs)} isLayoutSwitch={navArgs.IsLayoutSwitch} navigateResult={navigated} shell={NavDiag.Id(this)}");
 			}
 			else
 			{
@@ -350,7 +363,7 @@ namespace Files.App.Views.Shells
 				if (string.IsNullOrEmpty(navigationPath))
 					return;
 
-				ItemDisplayFrame.Navigate(
+				var navigated = ItemDisplayFrame.Navigate(
 					sourcePageType,
 					new NavigationArguments()
 					{
@@ -358,6 +371,7 @@ namespace Files.App.Views.Shells
 						AssociatedTabInstance = this
 					},
 					new SuppressNavigationTransitionInfo());
+				NavDiag.Log($"ModernShellPage.NavigateToPath(path) to={NavDiag.Page(sourcePageType)}:{NavDiag.PathText(navigationPath)} navigateResult={navigated} shell={NavDiag.Id(this)}");
 			}
 
 			ToolbarViewModel.PathControlDisplayText = shellViewModel.WorkingDirectory;

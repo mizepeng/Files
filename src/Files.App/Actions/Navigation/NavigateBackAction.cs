@@ -44,6 +44,7 @@ namespace Files.App.Actions
 
 		public Task ExecuteAsync(object? parameter = null)
 		{
+			NavDiag.Log($"Action.NavigateBack.ExecuteAsync shell={NavDiag.ShellText(context.ShellPage)} canGoBack={context.CanGoBack}");
 			context.ShellPage!.Back_Click();
 
 			return Task.CompletedTask;

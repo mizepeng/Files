@@ -802,7 +802,10 @@ namespace Files.App.Views.Layouts
 				 (item.PrimaryItemAttribute == StorageItemTypes.Folder && !UserSettingsService.FoldersSettingsService.OpenFoldersWithSingleClick.ShouldOpenWithSingleClick(e.PointerDeviceType))))
 				await Commands.OpenItem.ExecuteAsync();
 			else if (item is null && UserSettingsService.FoldersSettingsService.DoubleClickToGoUp)
+			{
+				NavDiag.Log($"DoubleTapped 空白处 → NavigateUp layout=Grid device={e.PointerDeviceType} shell={NavDiag.ShellText(ParentShellPageInstance)}");
 				await Commands.NavigateUp.ExecuteAsync();
+			}
 
 			ResetRenameDoubleClick();
 		}

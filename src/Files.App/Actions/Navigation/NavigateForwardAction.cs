@@ -41,6 +41,7 @@ namespace Files.App.Actions
 
 		public Task ExecuteAsync(object? parameter = null)
 		{
+			NavDiag.Log($"Action.NavigateForward.ExecuteAsync shell={NavDiag.ShellText(context.ShellPage)} canGoForward={context.CanGoForward}");
 			context.ShellPage!.Forward_Click();
 
 			return Task.CompletedTask;

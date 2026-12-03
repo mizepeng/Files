@@ -600,12 +600,16 @@ namespace Files.App.Views.Layouts
 						break;
 					default:
 						if (UserSettingsService.FoldersSettingsService.DoubleClickToGoUp)
+						{
+							NavDiag.Log($"DoubleTapped 非文件/文件夹项 → NavigateUp layout=Column device={e.PointerDeviceType} shell={NavDiag.ShellText(ParentShellPageInstance)}");
 							await Commands.NavigateUp.ExecuteAsync();
+						}
 						break;
 				}
 			}
 			else if (UserSettingsService.FoldersSettingsService.DoubleClickToGoUp)
 			{
+				NavDiag.Log($"DoubleTapped 空白处 → NavigateUp layout=Column device={e.PointerDeviceType} shell={NavDiag.ShellText(ParentShellPageInstance)}");
 				await Commands.NavigateUp.ExecuteAsync();
 			}
 

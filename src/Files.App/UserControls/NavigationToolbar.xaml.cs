@@ -152,6 +152,8 @@ namespace Files.App.UserControls
 					if (shellPage is null)
 						return;
 
+					NavDiag.Log($"HistoryFlyout.Click isBackMode={itemModel.IsBackMode} target={NavDiag.Entry(itemModel.PageStackEntry)} shell={NavDiag.ShellText(shellPage)} back={NavDiag.Stack(shellPage.BackwardStack)} fwd={NavDiag.Stack(shellPage.ForwardStack)}");
+
 					if (itemModel.IsBackMode)
 					{
 						// Remove all entries after the target entry in the BackwardStack

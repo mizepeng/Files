@@ -281,6 +281,8 @@ namespace Files.App.Views
 					HotKey hotKey = new((Keys)e.Key, currentModifiers);
 					var source = e.OriginalSource as DependencyObject;
 
+					NavDiag.HotKeyDown(e.Key, currentModifiers, Commands[hotKey].Code, keyReleased, source?.FindAscendantOrSelf<TextBox>() is not null, e.KeyStatus.WasKeyDown);
+
 					// A textbox takes precedence over certain hotkeys.
 					if (source?.FindAscendantOrSelf<TextBox>() is not null)
 						break;
@@ -305,6 +307,7 @@ namespace Files.App.Views
 					{
 						keyReleased = false;
 						e.Handled = command.IsExecutable;
+						NavDiag.HotKeyDispatch(command.Code, command.IsExecutable);
 						DispatcherQueue.TryEnqueue(async () => await command.ExecuteAsync());
 					}
 					break;
@@ -324,6 +327,7 @@ namespace Files.App.Views
 				case VirtualKey.RightWindows:
 					break;
 				default:
+					NavDiag.HotKeyUp(e.Key);
 					keyReleased = true;
 					break;
 			}
