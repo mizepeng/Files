@@ -1956,8 +1956,21 @@ namespace Files.App.ViewModels
 			finally
 			{
 				itemLoadQueue.TryRemove(item.GetRequiredPath(), out _);
-				await RefreshTagGroups();
+				await RefreshOutdatedTagGroupsAsync();
 			}
+		}
+
+		// Regrouping recycles the rows and reloads their properties, so only regroup when an item is in the wrong group
+		private Task RefreshOutdatedTagGroupsAsync()
+		{
+			if (!itemLoadQueue.IsEmpty() ||
+				folderSettings.DirectoryGroupOption is not GroupOption.FileTag ||
+				FilesAndFolders.ItemGroupKeySelector is not { } getGroupKey)
+				return Task.CompletedTask;
+
+			return FilesAndFolders.ToList().Any(x => x.Key != getGroupKey(x))
+				? RefreshTagGroups()
+				: Task.CompletedTask;
 		}
 
 		public async Task RefreshTagGroups()
@@ -3261,16 +3274,32 @@ namespace Files.App.ViewModels
 											operationQueue.TryDequeue(out _);
 											var newPath = nextOp.FileName;
 											var oldPath = operation.FileName;
+											var newExtension = Path.GetExtension(newPath);
+											var isFile = renamed.PrimaryItemAttribute == StorageItemTypes.File || renamed.IsArchive;
+											var isExtensionChanged = isFile && !newExtension.Equals(Path.GetExtension(oldPath), StringComparison.OrdinalIgnoreCase);
+											var newTypeName = isExtensionChanged ? FileTypesHelper.GetLocalizedTypeName(newExtension) : null;
+
 											await dispatcherQueue.EnqueueOrInvokeAsync(() =>
 											{
 												renamed.ItemPath = newPath;
 												renamed.ItemNameRaw = Path.GetFileName(newPath);
-												if (renamed.PrimaryItemAttribute == StorageItemTypes.File)
-													renamed.FileExtension = Path.GetExtension(newPath);
+												renamed.ItemFile = null;
+												if (isFile)
+													renamed.FileExtension = newExtension;
+
+												if (isExtensionChanged)
+													renamed.ItemType = string.IsNullOrEmpty(newTypeName) ? $"{newExtension.Trim('.')} {Strings.File.GetLocalizedResource()}".Trim() : newTypeName;
 
 												foreach (var adsItem in filesAndFolders.OfType<AlternateStreamItem>().Where(x => x.MainStreamPath.Equals(oldPath, StringComparison.OrdinalIgnoreCase)))
 													adsItem.ItemPath = $"{newPath}:{adsItem.ItemNameRaw}";
 											});
+
+											// The icon, size and extended properties depend on the extension
+											if (isExtensionChanged)
+											{
+												updateQueue.Enqueue(newPath);
+												_ = LoadExtendedItemPropertiesAsync(renamed);
+											}
 										}
 										else
 										{
