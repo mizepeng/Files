@@ -245,7 +245,7 @@ namespace Files.App.Views
 
 		private void UpdateNavToolbarProperties()
 		{
-			var toolbarViewModel = SidebarAdaptiveViewModel.PaneHolder?.ActivePaneOrColumn!.ToolbarViewModel;
+			var toolbarViewModel = SidebarAdaptiveViewModel.PaneHolder?.ActivePaneOrColumn?.ToolbarViewModel;
 
 			if (NavToolbar is not null)
 				NavToolbar.ViewModel = toolbarViewModel;
@@ -305,7 +305,7 @@ namespace Files.App.Views
 					{
 						keyReleased = false;
 						e.Handled = command.IsExecutable;
-						await command.ExecuteAsync();
+						DispatcherQueue.TryEnqueue(async () => await command.ExecuteAsync());
 					}
 					break;
 			}
