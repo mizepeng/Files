@@ -3244,6 +3244,9 @@
   <data name="SecurityClickAdvancedPermissions" xml:space="preserve">
     <value>点击“高级权限”继续。</value>
   </data>
+  <data name="SecurityRequireChangePermissions" xml:space="preserve">
+    <value>你必须是此项目的所有者，或拥有“更改权限”权限，才能编辑这些条目。</value>
+  </data>
   <data name="SecurityRequireReadPermissions" xml:space="preserve">
     <value>你必须拥有读取权限才能查看此项目的属性。</value>
   </data>
@@ -3252,6 +3255,18 @@
   </data>
   <data name="SecurityUnableToDisplayPermissions" xml:space="preserve">
     <value>无法显示权限。</value>
+  </data>
+  <data name="SecurityFailedToChangeOwner" xml:space="preserve">
+    <value>无法更改此项目的所有者。</value>
+  </data>
+  <data name="SecurityChangingOwner" xml:space="preserve">
+    <value>正在更改所有者...</value>
+  </data>
+  <data name="SecurityFailedToAddAccessControlEntry" xml:space="preserve">
+    <value>无法添加权限条目。</value>
+  </data>
+  <data name="SecurityFailedToRemoveAccessControlEntry" xml:space="preserve">
+    <value>无法删除权限条目。</value>
   </data>
   <data name="StashChanges" xml:space="preserve">
     <value>保留我对“{0}”所做的更改</value>

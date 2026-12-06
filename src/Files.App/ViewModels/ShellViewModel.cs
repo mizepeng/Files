@@ -2336,7 +2336,12 @@ namespace Files.App.ViewModels
 			stopwatch.Start();
 
 			var isRecycleBin = path.StartsWith(Constants.UserEnvironmentPaths.RecycleBinPath, StringComparison.Ordinal);
-			var enumerated = await EnumerateItemsFromStandardFolderAsync(path, addFilesCTS.Token, library);
+			var cancellationToken = addFilesCTS.Token;
+			var enumerated = await EnumerateItemsFromStandardFolderAsync(path, cancellationToken, library);
+
+			// A cancelled load must not start watching the folder that was left
+			if (cancellationToken.IsCancellationRequested)
+				enumerated = -1;
 
 			// Hide progressbar after enumeration
 			IsLoadingItems = false;
@@ -3875,7 +3880,6 @@ namespace Files.App.ViewModels
 			CancelLoadAndClearFiles();
 			StopWatchingForLocationRestoration();
 			filterDebounceCS?.Cancel();
-			filterDebounceCS?.Dispose();
 			networkAvailabilityCTS?.Dispose();
 			semaphoreCTS.Cancel();
 			searchCTS?.Cancel();
@@ -3893,7 +3897,6 @@ namespace Files.App.ViewModels
 
 			addFilesCTS.Cancel();
 			loadPropsCTS.Cancel();
-			addFilesCTS.Dispose();
 			loadPropsCTS.Dispose();
 
 			// Cancel but don't dispose: fire-and-forget watcher setup may still read watcherCTS.Token,
