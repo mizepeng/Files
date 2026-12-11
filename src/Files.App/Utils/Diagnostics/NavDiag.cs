@@ -134,7 +134,7 @@ namespace Files.App.Utils
 
 		/// <summary>
 		/// 返回调用方的应用内调用链（最近的在最左），用来判断是哪个入口触发了导航。
-		/// 经 DispatcherQueue 排队后的调用（如热键）只能看到排队之后的帧，需结合 HotKey 日志看。
+		/// 经 DispatcherQueue 排队后的调用只能看到排队之后的帧，需结合 HotKey 日志看；热键里的导航命令现为直接执行，调用链可见 MainPage 按键处理。
 		/// </summary>
 		public static string Caller()
 		{
@@ -220,12 +220,15 @@ namespace Files.App.Utils
 			Log($"HotKey.Down key={key} modifiers={modifiers} command={code} keyReleased={keyReleased} inTextBox={isInTextBox} repeat={isRepeat}");
 		}
 
-		public static void HotKeyDispatch(CommandCodes code, bool isExecutable)
+		/// <summary>
+		/// 记录热键分派。上游 #19311 起只有 OpenItem 经 DispatcherQueue 排队，其余命令（含导航）在按键处理中直接执行。
+		/// </summary>
+		public static void HotKeyDispatch(CommandCodes code, bool isExecutable, bool queued)
 		{
 			if (!IsNavigationCommand(code))
 				return;
 
-			Log($"HotKey.Dispatch 排队执行 command={code} isExecutable={isExecutable}");
+			Log($"HotKey.Dispatch {(queued ? "排队执行" : "直接执行")} command={code} isExecutable={isExecutable}");
 		}
 
 		public static void HotKeyUp(VirtualKey key)
