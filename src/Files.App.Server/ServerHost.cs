@@ -39,6 +39,9 @@ internal static class ServerHost
 				startupGraceExpired = true;
 			ExitIfIdle();
 		}, null, TimeSpan.FromSeconds(30), Timeout.InfiniteTimeSpan);
+
+		// 本 fork：Win+E 全局键盘钩子，打开窗口的动作投递到本调度线程
+		WinEHook.Start(controller.DispatcherQueue);
 	}
 
 	internal static (long Id, bool CanRestorePreviousSession) AddClient(int processId)
@@ -227,6 +230,8 @@ internal static class ServerHost
 
 	internal static async Task ShutdownAsync()
 	{
+		// 本 fork：先卸下 Win+E 钩子，调度线程关闭后就不会再有打开窗口的请求投递进来
+		WinEHook.Stop();
 		startupGrace?.Dispose();
 		settings.Dispose();
 		await InvokeAsync(() =>

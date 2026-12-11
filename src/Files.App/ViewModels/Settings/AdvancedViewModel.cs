@@ -113,7 +113,29 @@ namespace Files.App.ViewModels.Settings
 				// Canceled UAC
 			}
 
+			// 本 fork：注册表已写完，通知 Server 的 Win+E 钩子立即重新判定，不依赖注册表变化通知
+			NotifyWinEHook();
+
 			await DetectResult();
+		}
+
+		/// <summary>
+		/// 本 fork：置位 <see cref="DefaultFileManagerHelpers.ChangedEventName"/>，
+		/// 让 Files.App.Server 的 Win+E 钩子线程按新设置装上或卸下钩子。
+		/// </summary>
+		private static void NotifyWinEHook()
+		{
+			if (!EventWaitHandle.TryOpenExisting(DefaultFileManagerHelpers.ChangedEventName, out var changedEvent))
+			{
+				// 事件由普通权限 Server 的钩子线程创建；找不到说明此刻没有钩子线程在运行，无需通知
+				App.Logger.LogInformation("[WinEHook] 未找到 Server 的 Win+E 钩子线程，跳过通知");
+				return;
+			}
+
+			using (changedEvent)
+				changedEvent.Set();
+
+			App.Logger.LogInformation("[WinEHook] 已通知 Server 重新判定是否接管 Win+E");
 		}
 
 		private Task DetectResult()
@@ -274,10 +296,8 @@ namespace Files.App.ViewModels.Settings
 
 		private bool DetectIsSetAsDefaultFileManager()
 		{
-			using var subkey = Registry.ClassesRoot.OpenSubKey(@"Folder\shell\open\command");
-			var command = (string?)subkey?.GetValue(string.Empty);
-
-			return !string.IsNullOrEmpty(command) && command.Contains("Files.App.Launcher.exe");
+			// 与 Server 的 Win+E 钩子共用同一判定
+			return DefaultFileManagerHelpers.IsSetAsDefaultFileManager();
 		}
 
 		private bool DetectIsSetAsOpenFileDialog()
