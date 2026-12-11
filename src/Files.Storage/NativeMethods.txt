@@ -453,3 +453,17 @@ PSGetNameFromPropertyKey
 SHCOLSTATE
 SHELLDETAILS
 StrRetToBuf
+// 本 fork：Win+E 低级键盘钩子（Files.App.Server/WinEHook）
+SetWindowsHookEx
+UnhookWindowsHookEx
+CallNextHookEx
+KBDLLHOOKSTRUCT
+HC_ACTION
+SendInput
+INPUT
+MsgWaitForMultipleObjectsEx
+PeekMessage
+DispatchMessage
+AllowSetForegroundWindow
+ASFW_ANY
+INFINITE
